@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model UserSession {
+  id                 String              @id @default(cuid())
+  createdAt          DateTime            @default(now())
+  completedAt        DateTime?
+  roleType           String
+  difficulty         String
+  interviewMode      String
+  resumeText         String?
+  jobDescriptionText String
+  status             String              @default("in_progress")
+  timerEnabled       Boolean             @default(true)
+  secondsPerQuestion Int                 @default(180)
+  totalDurationSec   Int?
+  overallScore       Int?
+  categoryScores     Json?
+  summary            String?
+  improvementRoadmap Json?
+  strongestAnswers   Json?
+  weakestAnswers     Json?
+  recurringWeaknesses Json?
+  questions          InterviewQuestion[]
+  answers            InterviewAnswer[]
+
+  @@index([createdAt])
+  @@index([roleType])
+}
+
+model InterviewQuestion {
+  id          String           @id @default(cuid())
+  sessionId   String
+  session     UserSession      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  questionText String
+  category    String
+  difficulty  String
+  intent      String
+  orderIndex  Int
+  createdAt   DateTime         @default(now())
+  answers     InterviewAnswer[]
+
+  @@index([sessionId, orderIndex])
+}
+
+model InterviewAnswer {
+  id                    String            @id @default(cuid())
+  sessionId             String
+  session               UserSession       @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  questionId            String
+  question              InterviewQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answerText            String
+  score                 Int
+  strengths             Json
+  weaknesses            Json
+  suggestions           Json
+  sampleAnswer          String
+  clarityFeedback       String
+  technicalFeedback     String
+  communicationFeedback String
+  elapsedSec            Int               @default(0)
+  createdAt             DateTime          @default(now())
+
+  @@unique([sessionId, questionId])
+  @@index([sessionId])
+}
