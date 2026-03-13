@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ScoreBreakdownChart } from "@/components/charts/score-breakdown-chart";
 import { StrengthWeaknessChart } from "@/components/charts/strength-weakness-chart";
 import { categoryLabels, difficultyLabels, roleLabels } from "@/lib/utils/constants";
+import { BRAND } from "@/lib/utils/brand";
 import { formatDate } from "@/lib/utils";
 import type { InterviewSessionDetail } from "@/types/interview";
 
@@ -84,7 +85,7 @@ export function FeedbackDashboard({ sessionId }: { sessionId: string }) {
     let y = 20;
 
     const lines = [
-      "InterviewForge AI - Interview Report",
+      `${BRAND.name} - Interview Report`,
       `Session: ${session.id}`,
       `Role: ${roleLabels[session.roleType]}`,
       `Difficulty: ${difficultyLabels[session.difficulty]}`,

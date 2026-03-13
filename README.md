@@ -1,6 +1,6 @@
-# InterviewForge AI
+# NexaHire AI
 
-InterviewForge AI is a production-grade full-stack mock interview platform for students and job seekers.
+NexaHire AI is a production-grade full-stack mock interview platform for students and job seekers.
 
 Users can:
 - configure role, difficulty, interview mode, and categories

@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { InterviewSetupForm } from "@/components/interview/setup-form";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function InterviewSetupPage() {
   return (
@@ -11,7 +13,15 @@ export default function InterviewSetupPage() {
           tailored interview session.
         </p>
       </div>
-      <InterviewSetupForm />
+      <Suspense
+        fallback={
+          <Card>
+            <CardContent className="py-12 text-center text-slate-500">Loading setup form...</CardContent>
+          </Card>
+        }
+      >
+        <InterviewSetupForm />
+      </Suspense>
     </AppShell>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Upload } from "lucide-react";
@@ -40,6 +40,8 @@ Candidates should have experience with React, TypeScript, performance optimizati
 
 export function InterviewSetupForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const didApplyQueryPreset = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isParsingResume, setIsParsingResume] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -63,6 +65,39 @@ export function InterviewSetupForm() {
   const timerEnabled = form.watch("timerEnabled");
   const jobDescriptionText = form.watch("jobDescriptionText");
   const canUseDemo = useMemo(() => jobDescriptionText.trim().length < 10, [jobDescriptionText]);
+
+  useEffect(() => {
+    if (didApplyQueryPreset.current) {
+      return;
+    }
+    didApplyQueryPreset.current = true;
+
+    const mode = searchParams.get("mode");
+    const difficulty = searchParams.get("difficulty");
+    const role = searchParams.get("role");
+
+    if (mode && interviewModes.includes(mode as SetupValues["interviewMode"])) {
+      form.setValue("interviewMode", mode as SetupValues["interviewMode"]);
+    }
+    if (difficulty && difficultyLevels.includes(difficulty as SetupValues["difficulty"])) {
+      form.setValue("difficulty", difficulty as SetupValues["difficulty"]);
+    }
+    if (role && roleTypes.includes(role as SetupValues["roleType"])) {
+      form.setValue("roleType", role as SetupValues["roleType"]);
+    }
+
+    if (mode === "technical") {
+      form.setValue("categories", ["technical", "system_design"], { shouldValidate: true });
+    } else if (mode === "behavioral") {
+      form.setValue("categories", ["behavioral", "resume_based"], { shouldValidate: true });
+    } else if (mode === "system_design") {
+      form.setValue("categories", ["system_design", "technical"], { shouldValidate: true });
+      form.setValue("questionCount", 6);
+    } else if (mode === "resume_drill") {
+      form.setValue("categories", ["resume_based", "behavioral"], { shouldValidate: true });
+      form.setValue("questionCount", 6);
+    }
+  }, [form, searchParams]);
 
   const handleFiles = async (files: FileList | null) => {
     const file = files?.[0];
@@ -264,14 +299,75 @@ export function InterviewSetupForm() {
             />
           </div>
 
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <p className="mb-3 text-sm font-medium text-slate-700">Smart presets</p>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <PresetButton
+                label="Frontend SWE"
+                onClick={() => {
+                  form.reset({
+                    ...form.getValues(),
+                    roleType: "software_engineering",
+                    interviewMode: "technical",
+                    difficulty: "intermediate",
+                    categories: ["technical", "system_design"],
+                    questionCount: 7,
+                  });
+                }}
+              />
+              <PresetButton
+                label="Security Analyst"
+                onClick={() => {
+                  form.reset({
+                    ...form.getValues(),
+                    roleType: "cybersecurity",
+                    interviewMode: "mixed",
+                    difficulty: "advanced",
+                    categories: ["technical", "behavioral"],
+                    questionCount: 8,
+                  });
+                }}
+              />
+              <PresetButton
+                label="Data Analyst"
+                onClick={() => {
+                  form.reset({
+                    ...form.getValues(),
+                    roleType: "data_analytics",
+                    interviewMode: "mixed",
+                    difficulty: "intermediate",
+                    categories: ["technical", "behavioral", "resume_based"],
+                  });
+                }}
+              />
+              <PresetButton
+                label="Behavioral Sprint"
+                onClick={() => {
+                  form.reset({
+                    ...form.getValues(),
+                    roleType: "behavioral",
+                    interviewMode: "behavioral",
+                    difficulty: "intermediate",
+                    categories: ["behavioral", "resume_based"],
+                    questionCount: 5,
+                  });
+                }}
+              />
+            </div>
+          </div>
+
           <div className="flex flex-wrap gap-3">
-            <Button type="button" variant="secondary" onClick={() => {
-              form.reset({
-                ...form.getValues(),
-                resumeText: demoResume,
-                jobDescriptionText: demoJobDescription,
-              });
-            }}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                form.reset({
+                  ...form.getValues(),
+                  resumeText: demoResume,
+                  jobDescriptionText: demoJobDescription,
+                });
+              }}
+            >
               Use polished demo data
             </Button>
             <Button type="submit" disabled={isSubmitting || isParsingResume}>
@@ -325,5 +421,17 @@ function FieldSelect({
         ))}
       </select>
     </div>
+  );
+}
+
+function PresetButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-sm font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+    >
+      {label}
+    </button>
   );
 }

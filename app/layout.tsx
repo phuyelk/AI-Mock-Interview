@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { BRAND } from "@/lib/utils/brand";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,9 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "InterviewForge AI",
-  description:
-    "AI-powered mock interview platform for software engineering, cybersecurity, data analytics, and behavioral practice.",
+  title: BRAND.name,
+  description: BRAND.description,
 };
 
 export default function RootLayout({
